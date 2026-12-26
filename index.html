@@ -180,7 +180,7 @@ h5{font-size:16px;margin:25px 0 8px}
 </style></head>
 <body id="top">
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><marker id="arrow-next" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" orient="auto"><path d="M2 1L10 6 2 11" fill="none" stroke="var(--foreground)" stroke-width="1.5" stroke-linejoin="round"/></marker><marker id="arrow-back" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" orient="auto"><path d="M2 1L10 6 2 11" fill="none" stroke="var(--scheme-teal)" stroke-width="1.5" stroke-linejoin="round"/></marker><marker id="arrow-retry" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" orient="auto"><path d="M2 1L10 6 2 11" fill="none" stroke="var(--scheme-violet)" stroke-width="1.5" stroke-linejoin="round"/></marker></defs></svg>
-<aside id="sidebar"><div class="brand"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 9 14 3 26 9 14 15Z" fill="var(--tint)"/><path d="m2 14 12 6 12-6M2 19l12 6 12-6"/></svg><b>AI Native</b><small>v1.6.0</small></div>
+<aside id="sidebar"><div class="brand"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 9 14 3 26 9 14 15Z" fill="var(--tint)"/><path d="m2 14 12 6 12-6M2 19l12 6 12-6"/></svg><b>AI Native</b><small>v1.6.1</small></div>
 <input type="search" id="search" placeholder="搜索知识点…" aria-label="搜索章节正文">
 <nav aria-label="学习目录"><small id="empty" hidden>没有找到相关章节</small></nav>
 <footer><div class="row"><small>学习进度</small><small id="total">0 / 29</small></div><progress max="29" value="0" aria-label="总进度"></progress></footer></aside>
@@ -497,7 +497,6 @@ h5{font-size:16px;margin:25px 0 8px}
 <text x="316" y="284" font-size="11" text-anchor="middle" fill="currentColor">成本治理</text>
 <text x="316" y="322" font-size="11" text-anchor="middle" fill="currentColor">持续优化</text>
 </svg><figcaption>左侧展示用户入口、任务编排、运行时及其依赖的能力。右侧的 L6 横跨各层，虚线表示治理覆盖范围。</figcaption></figure>
-<p><a href="https://chatgpt.com/s/t_6b1ecdf1f200819195f14633e130364b">查看原对话中的五张架构图 ↗</a></p>
 
 </section>
 </section>
@@ -718,7 +717,7 @@ func (r *Runtime) Run(task Task) {
 <tr><td>信息来源</td><td>文档、知识库、外部数据</td><td>用户、会话、历史任务</td></tr>
 <tr><td>是否需要向量库</td><td>不一定</td><td>不一定</td></tr>
 <tr><td>是否可以结合</td><td>可以通过 RAG 检索长期记忆</td><td>可以利用检索技术实现</td></tr></table></div>
-<p>RAG 是一种检索增强方式，Memory 是一种信息管理能力。Memory 可以使用 RAG，但两者并不等价。</p>
+<p>Memory 保存过去的经验，RAG 可以把其中与当前问题相关的记录找回来交给模型。第五章用两版 API 手册演示<a href="#knowledge-base">知识库如何建索引</a>，以及<a href="#rag">RAG 如何引用原文回答</a>。</p>
 <h4 id="concepts-5"><a href="#concepts-5" aria-label="定位到 2.3.5">2.3.5</a>能力复用 · MCP 与 Skills</h4>
 <div class="scroll"><table><tr><th></th><th>MCP</th><th>Skills</th></tr>
 <tr><td>定位</td><td>标准化连接协议</td><td>可复用能力的组织方式</td></tr>
@@ -852,6 +851,7 @@ trace: demo-trace-7
 <!-- history -->
 <section class="chapter" id="history"><h3><small>4.3</small>版本记录与文档维护</h3>
 <h4 id="history-1"><a href="#history-1" aria-label="定位到 4.3.1">4.3.1</a>版本历史</h4>
+<p><b>v1.6.1</b>　新增知识库、RAG 和检索评估示例。</p>
 <p><b>v1.6.0 · 2026-12-14</b>　按分享对话恢复 L5～L7 架构图、AgentOps 闭环和整体关系图。</p>
 <p><b>v1.5.2 · 2026-12-14</b>　恢复 L4 纵向 Agent Loop 图，在 1.3.5、2.1.1 和 5.4 共用同一张图。</p>
 <p><b>v1.5.1 · 2026-12-14</b>　重绘 1.3 的编排决策图、工程治理图和应用交互时序图，统一各章引用的概述图。</p>
@@ -962,6 +962,51 @@ func Decode(x Vector, cache *KVCache) Vector {
 <h4 id="context-example"><a href="#context-example" aria-label="定位到 5.2.1">5.2.1</a>上下文预算</h4>
 <p><strong>假设一轮调用能给工具结果分配 2,000 个 Token，日志却有 20,000 个 Token。哪些内容应该优先留下？</strong></p><p>先保留订单号、查询时间、来源和状态，再筛选与该订单关联的错误片段。长日志只保留可回查的引用。</p>
 <blockquote>压缩前后对比订单号、支付结果与未知项。如果摘要把“未查到”改成“未发放”，就丢失了关键语义。</blockquote>
+<h4 id="knowledge-base"><a href="#knowledge-base" aria-label="定位到 5.2.2">5.2.2</a>知识库 · 从原文到可检索的片段</h4>
+<p>假设要比较两版 API 手册，回答“新版把请求超时从几秒改成了几秒？”模型需要看到两个版本中关于<strong>同一个参数</strong>的原文。知识库把这些材料整理成可查、可追溯、能更新的记录。</p>
+<figure class="layerPicture">
+<div class="stack">
+<div>API 手册<small>按版本保存原文、发布日期和访问权限</small></div>
+<div class="grid g2"><div><b>v1 · 第 12 页</b><small>请求超时默认为 30 秒。</small></div><div><b>v2 · 第 16 页</b><small>请求超时默认为 10 秒。</small></div></div>
+<div class="accent">按标题切分，给每段保留来源<small>文档 ID · 版本 · 章节 · 页码 · 片段 ID</small></div>
+<div class="grid g2"><div><b>关键词索引</b><small>按 request_timeout 等标识查找</small></div><div><b>向量索引</b><small>按“等待响应多久”等含义查找</small></div></div>
+</div>
+<figcaption>示例数据。两种索引都能指向同一段原文，可按场景选用或组合。向量库是其中一种存储和检索工具。</figcaption>
+</figure>
+<p><strong>切多大？</strong> 如果把“默认 10 秒”单独切出来，就丢了它对应的参数。把标题、参数名、默认值和适用条件一起保留。遇到长章节，可以先检索小段，再补上所属小节的说明。</p>
+<p><strong>手册更新后怎么办？</strong> 用稳定的文档 ID 和版本号定位变更，重建受影响的片段和索引。查询当前值时限定生效版本，比较历史差异时显式选择两个版本。检索时按调用者权限限定可见范围。</p>
+<h4 id="rag"><a href="#rag" aria-label="定位到 5.2.3">5.2.3</a>RAG · 让回答有据可查</h4>
+<p>RAG（Retrieval-Augmented Generation，检索增强生成）把检索到的材料放进本轮模型输入，让模型依据这些材料回答。知识库负责提供资料，RAG 把资料用在一次具体的问答里。</p>
+<figure class="layerPicture">
+<svg class="sourceDiagram" viewBox="0 0 360 362" role="img" aria-label="分别查询两个版本，核对参数和来源。证据齐全时引用原文回答，缺失时只报告已知值并指出缺口。">
+<g stroke="#94a3b8" fill="none"><path d="M180 40V54H88V70M180 54H272V70M88 122V137H272V122M180 137V151"/><path d="M84 64l4 6 4-6M268 64l4 6 4-6M176 145l4 6 4-6"/></g>
+<g fill="#6366f1" fill-opacity=".08" stroke="#6366f1"><rect x="41" y="4" width="278" height="36" rx="6"/><rect x="4" y="70" width="168" height="52" rx="6"/><rect x="188" y="70" width="168" height="52" rx="6"/></g>
+<path d="M180 151L295 196 180 241 65 196Z" fill="#d97706" fill-opacity=".08" stroke="#d97706"/>
+<g fill="none"><path d="M65 196H28V278m-4-6 4 6 4-6" stroke="#0d9488"/><path d="M295 196H332V278m-4-6 4 6 4-6" stroke="#d97706"/></g>
+<rect x="4" y="279" width="168" height="78" rx="6" fill="#0d9488" fill-opacity=".08" stroke="#0d9488"/>
+<rect x="188" y="279" width="168" height="78" rx="6" fill="#d97706" fill-opacity=".08" stroke="#d97706"/>
+<g text-anchor="middle" font-size="12" fill="currentColor">
+<text x="180" y="26">请求超时的默认值改了多少？</text>
+<text x="88" y="91">检索 v1</text><text x="88" y="110">保留原文和页码</text>
+<text x="272" y="91">检索 v2</text><text x="272" y="110">保留原文和页码</text>
+<text x="180" y="192">两个版本都找到</text><text x="180" y="209">同一参数的默认值了吗？</text>
+<text x="63" y="262">齐全</text><text x="288" y="262">缺少 v1</text>
+<text x="88" y="300" font-weight="bold">引用两处原文</text><text x="88" y="322">30 秒 → 10 秒</text><text x="88" y="342">默认值缩短了 20 秒</text>
+<text x="272" y="300" font-weight="bold">说明证据缺口</text><text x="272" y="322">已确认 v2 为 10 秒</text><text x="272" y="342">需补查 v1 才能比较</text>
+</g></svg>
+<figcaption>两个版本分别检索，避免排名靠前的片段全部来自同一版。</figcaption>
+</figure>
+<p>在 Go 的执行循环里，可以把检索结果连同出处写入任务状态。下一轮调用 <code>contextManager.Build(state)</code> 时，选择相关片段、按版本组装，裁掉重复内容，压缩过长的历史讨论，再将原文证据和问题一起交给模型。</p>
+<blockquote>示例回答：请求超时默认值从 30 秒降至 10 秒，缩短了 20 秒。依据为《API 手册》v1 第 12 页和 v2 第 16 页。这里比较的是默认值，实际部署可能另有配置。</blockquote>
+<h4 id="rag-quality"><a href="#rag-quality" aria-label="定位到 5.2.4">5.2.4</a>检索与评估 · 答错了从哪里查</h4>
+<p>假设模型答成了“从 30 秒改成 3 秒”，而 3 秒是连接超时。沿着这次请求检查每一步留下的内容，就能找出两个参数在哪里混淆。</p>
+<div class="scroll"><table><tr><th>检查位置</th><th>看到什么</th><th>怎么处理</th></tr>
+<tr><td>知识库</td><td>只有数字，缺少参数名</td><td>切分时保留表头和章节标题</td></tr>
+<tr><td>召回</td><td>候选里缺少请求超时</td><td>用参数名做关键词匹配，用向量检索补充同义表达</td></tr>
+<tr><td>重排</td><td>正确片段排在截取范围外</td><td>按问题与候选的相关性重排，核对版本和参数名</td></tr>
+<tr><td>上下文</td><td>正确片段被预算裁掉</td><td>为两个版本分别预留证据空间</td></tr>
+<tr><td>生成</td><td>两段都在输入里，回答仍引用错行</td><td>先逐版列出参数、数值、单位和出处，再计算差值</td></tr></table></div>
+<p>做回归测试时，给每道题标注应找到的片段和预期答案。分别检查前 K 条结果覆盖了多少必要证据（Recall@K），以及回答里的每个数字能否从引用中核实。这个例子需要两段证据，只找到一段时召回率为 50%。</p>
 </section>
 <section class="chapter" id="tool-tech" data-layer="3"><h3><small>5.3</small>L3 能力与工具层核心技术</h3>
 <h4 id="tool-example"><a href="#tool-example" aria-label="定位到 5.3.1">5.3.1</a>工具契约</h4>
